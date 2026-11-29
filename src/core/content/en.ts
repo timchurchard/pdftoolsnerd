@@ -1354,24 +1354,30 @@ export const en: PdfToolsContent = {
       description: "What PDF Tools Nerd does and doesn't do with your files and your visits. Short version: your files never leave your device, and we only count page views.",
       heading: "Privacy policy",
       subheading: "Your files never leave your device. Here's the detail.",
-      body: `<p><strong>The short version:</strong> your files are processed by your browser, on your device. They're never uploaded to us or to anyone else. We count page views with a cookie-free analytics beacon from Cloudflare, and that's the whole list.</p>
+      body: `<p><strong>The short version:</strong> your files are processed by your browser, on your device. They're never uploaded to us or to anyone else. {{@analyticsShort}}</p>
 <h2>How to check for yourself</h2>
-<p>Don't take our word for it. It takes about a minute:</p>
+<p>Don't take our word for it. The site is open source, and each of these checks stands on its own:</p>
 <ol>
-<li>Load any tool page with your Wi-Fi on, and give it a few seconds to finish. It fetches the tool's own code in the background while the page is idle.</li>
-<li>Turn your Wi-Fi off, or pull the network cable.</li>
-<li>Use the tool on your file.</li>
+<li><strong>Switch the network off.</strong> Load any tool page with your Wi-Fi on and give it a few seconds to finish: it fetches the tool's own code in the background while the page is idle. Then turn your Wi-Fi off, or pull the cable, and use the tool on your file. It still works, because the tool is part of the page you already loaded and there's no server to talk to.</li>
+<li><strong>Watch the network tab.</strong> Open your browser's developer tools, go to the Network tab, clear it, and run a tool. You'll see no request carrying your file or anything from it. The only requests you may see are the tool's own code and pdf.js files loading from this site, and every one of them is a plain GET with no body.</li>
+<li><strong>Read the policy your browser enforces.</strong> The page is sent with a Content-Security-Policy header that lets it connect only to this site (look at the response headers of the page in the Network tab, or run <code>curl -I</code> on it). Even a bug or a malicious change could not send a file to another host while that header is in place.</li>
+<li><strong>Read the source.</strong> It's all at <a href="https://github.com/timchurchard/pdftoolsnerd" rel="noopener">github.com/timchurchard/pdftoolsnerd</a>, MIT licensed. A test fails the build if any tool code calls <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code> or <code>sendBeacon</code>, or has a form that submits anywhere.</li>
+<li><strong>Build it yourself.</strong> The build is designed to be repeatable: from the same commit and the same versions, you get the same files. The repository's <code>docs/VERIFY-PRIVACY.md</code> has the exact commands and says what has and hasn't been checked.</li>
+<li><strong>Host it yourself.</strong> The site is plain static files, so you can run your own copy on your own machine or network and never use ours. <code>docs/SELF-HOSTING.md</code> explains how.</li>
 </ol>
-<p>It still works, because the tool is part of the page you already loaded and there's no server to talk to. There's one exception. A few rare PDF features (some Asian-language fonts, and scans stored as JPEG 2000 or JBIG2) use a small decoder that's fetched from this site the first time a file needs it, so those need a connection once. Your file still isn't sent anywhere. If an ordinary file ever fails offline, that's a bug, so please <a href="/contact/">report it</a>.</p>
-<p>Your browser can show you the same thing. Open the developer tools, go to the network tab, use a tool, and watch. No request carries your file anywhere.</p>
+<h3>What these checks don't cover</h3>
+<ul>
+<li>The first load of a page needs the network, of course: that's how the page reaches you.</li>
+<li>A few rare PDF features (some Asian-language fonts, and scans stored as JPEG 2000 or JBIG2) use a small decoder that's fetched from this site the first time a file needs it, so those need a connection once. Your file still isn't sent anywhere. If an ordinary file ever fails offline, that's a bug, so please <a href="/contact/">report it</a>.</li>
+<li>Checks 1 to 3 look at the copy of the site you loaded, which is the copy a site could change at any time. Checks 4 to 6 are what let you be sure of the code itself.</li>
+</ul>
 <h2>What the tools do</h2>
 <p>Each tool's code runs inside the page, in your browser. It reads the file you chose into your browser's memory, then offers the result back to you as a download. Your file is never transmitted. We can't see your files and we don't want to: we have no storage, no processing servers and no file logs.</p>
 <h2>What this site collects</h2>
 <ul>
-<li><strong>Page views.</strong> Cloudflare Web Analytics counts page views and rough countries for us. It's cookie-free and doesn't follow you to other sites. It sees that a page loaded. It never sees your files.</li>
-<li><strong>Nothing else.</strong> No accounts, no cookies of our own, no fingerprinting, no advertising, no third-party trackers.</li>
+{{@analyticsList}}
 </ul>
-<p>Cloudflare also serves the site over HTTPS, so they see what any website's host sees: your IP address and which pages you ask for. Their handling of that is covered by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</p>
+<p>Whoever hosts a website sees what any host sees: your IP address and which pages you ask for. On pdftoolsnerd.com the host is Cloudflare, and their handling of that is covered by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</p>
 <h2>Messages you send us</h2>
 <p>If you email us, we read it and keep it so we can reply or fix what you reported. We don't add your address to any list.</p>
 <h2>Changes</h2>

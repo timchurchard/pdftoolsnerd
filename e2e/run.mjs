@@ -5,7 +5,7 @@
 //
 // It builds its own test files (a text PDF made by Chrome itself, a scanned PDF, photos with and without
 // a rotation tag, a poster-size page, a corrupt PDF ...), serves dist/ with exactly the headers production
-// sends (it reads public/_headers, so the Content-Security-Policy and the caching rules are really in
+// sends (it reads the _headers that the build wrote into dist/, so the Content-Security-Policy and the caching rules are really in
 // force), and then uses every tool the way a visitor would. Besides "does it finish", it checks the
 // things that have actually gone wrong before: output pixels after a turn, what happens after Cancel,
 // bad files mixed in with good ones, duplicate output names, a compressor that would make a file bigger,
@@ -35,6 +35,10 @@ if (!existsSync(join(DIST, "index.html"))) {
   console.error("dist/ is missing: build the app first (pnpm build).");
   process.exit(2);
 }
+// A default build has no third-party script. One made with PUBLIC_CF_BEACON_TOKEN loads Cloudflare's analytics
+// beacon, which posts page views to cloudflareinsights.com: those requests are expected then, and only then.
+const BUILT_WITH_BEACON = (await readFile(join(DIST, "index.html"), "utf8")).includes("static.cloudflareinsights.com");
+const isBeaconHost = (h) => BUILT_WITH_BEACON && (h === "static.cloudflareinsights.com" || h === "cloudflareinsights.com");
 const CHROME =
   process.env.CHROME_BIN ??
   ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(existsSync);
@@ -71,7 +75,7 @@ function parseHeaders(text) {
   }
   return rules;
 }
-const RULES = parseHeaders(await readFile(join(APP, "public/_headers"), "utf8"));
+const RULES = parseHeaders(await readFile(join(DIST, "_headers"), "utf8"));
 const headersFor = (pathname) => {
   const out = {};
   for (const r of RULES) {
@@ -262,7 +266,7 @@ page.on("console", (m) => {
 });
 page.on("request", (r) => {
   const u = new URL(r.url());
-  if (r.method() !== "GET" || r.postData()) problems.nonGet.push(`${r.method()} ${r.url()}`);
+  if ((r.method() !== "GET" || r.postData()) && !isBeaconHost(u.hostname)) problems.nonGet.push(`${r.method()} ${r.url()}`);
   if (u.protocol.startsWith("http") && u.hostname !== "127.0.0.1") problems.hosts.add(u.hostname);
 });
 
@@ -456,7 +460,13 @@ section("Nothing is sent anywhere");
 check("no script errors on any page", problems.pageErrors.length === 0, problems.pageErrors.slice(0, 2).join(" | "));
 check("the Content-Security-Policy blocked nothing the tools needed", problems.cspMessages.length === 0, problems.cspMessages.slice(0, 2).join(" | "));
 check("no request anywhere was a POST or carried a body", problems.nonGet.length === 0, problems.nonGet.slice(0, 2).join(" | "));
-check("the only other host contacted is the analytics beacon", [...problems.hosts].every((h) => h === "static.cloudflareinsights.com"), [...problems.hosts].join(", ") || "none");
+// A default build has no analytics, so it must contact nobody but itself (BUILT_WITH_BEACON is set near the top). A build made with PUBLIC_CF_BEACON_TOKEN
+// may also load the beacon from Cloudflare (the harness still checks that nothing else is contacted).
+check(
+  BUILT_WITH_BEACON ? "only the analytics beacon's hosts are contacted (this build has a beacon token)" : "no other host was contacted at all (this build has no analytics)",
+  [...problems.hosts].every(isBeaconHost),
+  [...problems.hosts].join(", ") || "none",
+);
 
 section("The tools keep working with the network off");
 {

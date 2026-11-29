@@ -6,9 +6,16 @@ import { SITE } from "../site";
 
 interface Props { html: string }
 const { html } = Astro.props;
-const analytics = SITE.cfBeaconToken
-  ? "<p>We count page views with Cloudflare Web Analytics, a privacy-focused service. It doesn't use cookies and doesn't follow you across other websites. It never sees the files you work on — it can't, because they never leave your device.</p>"
-  : "<p>We don't currently use analytics. If that changes, we'll update this policy first.</p>";
+const beacon = Boolean(SITE.cfBeaconToken);
+// The privacy policy says what this build really does: the analytics beacon is only in builds that were given a token.
+const markers: Record<string, string> = {
+  analyticsShort: beacon
+    ? "We count page views with a cookie-free analytics beacon from Cloudflare, and that's the whole list."
+    : "We don't use analytics or any other third-party service, and that's the whole list.",
+  analyticsList: beacon
+    ? "<li><strong>Page views.</strong> Cloudflare Web Analytics counts page views and rough countries for us. It's cookie-free and doesn't follow you to other sites. It sees that a page loaded. It never sees your files.</li>\n<li><strong>Nothing else.</strong> No accounts, no cookies of our own, no fingerprinting, no advertising, no other third-party trackers.</li>"
+    : "<li><strong>Nothing.</strong> This site doesn't count visits. No analytics, no accounts, no cookies, no fingerprinting, no advertising, no third-party trackers.</li>",
+};
 const parts = html.split(/(\{\{@\w+\}\})/);
 ---
 
@@ -16,6 +23,6 @@ const parts = html.split(/(\{\{@\w+\}\})/);
   const marker = part.match(/^\{\{@(\w+)\}\}$/)?.[1];
   if (!marker) return <Fragment set:html={part} />;
   if (marker === "email") return <EmailLink />;
-  if (marker === "analytics") return <Fragment set:html={analytics} />;
+  if (marker in markers) return <Fragment set:html={markers[marker]} />;
   return null;
 })}

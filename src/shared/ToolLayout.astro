@@ -35,6 +35,10 @@ const multilingual = alternates.length > 1;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 const here = Astro.site?.hostname;
+// The year in the footer comes from SOURCE_DATE_EPOCH when it is set (the release build sets it to the commit's
+// date), so building the same commit in a later year gives byte-identical files.
+const epoch = process.env.SOURCE_DATE_EPOCH;
+const year = (epoch ? new Date(Number(epoch) * 1000) : new Date()).getUTCFullYear();
 const contactDomain = here ?? "";
 // "<" is escaped so the JSON can never close the script tag.
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : undefined;
@@ -135,7 +139,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
           {feedbackText} {emailUser} [at] {contactDomain}.
         </p>
       )}
-      <p>&copy; {new Date().getFullYear()} {siteName}</p>
+      <p>&copy; {year} {siteName}</p>
     </footer>
     <script>
       // The address is put together here, so it is not in the page's HTML for simple scrapers. The email opens with the page

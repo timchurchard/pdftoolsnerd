@@ -1,0 +1,44 @@
+name: release
+
+# Builds the site from a version tag and attaches the files to a GitHub release, so that "the code on the site is the
+# code on GitHub" can be checked: build the same tag yourself and compare SHA256SUMS (docs/VERIFY-PRIVACY.md).
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # to create the release and attach the files
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      # SOURCE_DATE_EPOCH is the commit's date, so the copyright year in the footer is the same however late it is built.
+      # No PUBLIC_CF_BEACON_TOKEN: the release build has no analytics. A site that wants it sets the token in its own deploy.
+      - name: Build
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          pnpm build
+      - name: Checksums and archive
+        run: |
+          pnpm --silent sums > SHA256SUMS
+          (cd dist && zip -qr -X "../pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip" .)
+          sha256sum "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip" > "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip.sha256"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag \
+            "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip" "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip.sha256" SHA256SUMS
