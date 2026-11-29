@@ -100,6 +100,14 @@ A few build-time environment variables change the address, sub-path, contact add
 its Content-Security-Policy. The official site is built with its own address; see the privacy page on the live site for what
 that build does.
 
+## Official site
+
+pdftoolsnerd.com is deployed from this repository to Cloudflare Workers (static assets) by
+`.github/workflows/deploy-cloudflare.yml`, using repository secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+`PUBLIC_SITE_URL`, `PUBLIC_CF_BEACON_TOKEN`). The official build turns on Cloudflare Web Analytics, so its files differ from a
+release's `SHA256SUMS` by that script and its CSP entry; the privacy page on the site says which kind of build it is. Every
+tagged release is built without analytics, so you can compare it with your own build.
+
 ## How it is built
 
 Astro (static output), TypeScript, [pdf-lib](https://github.com/Hopding/pdf-lib) to rebuild PDFs,
