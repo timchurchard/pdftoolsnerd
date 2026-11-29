@@ -62,9 +62,9 @@ Development-only tools (vitest, TypeScript, puppeteer-core, sharp, wrangler) are
 | [@img/sharp-linux-x64](https://sharp.pixelplumbing.com) | 0.35.5 | Apache-2.0 |
 | [@img/sharp-linuxmusl-x64](https://sharp.pixelplumbing.com) | 0.35.5 | Apache-2.0 |
 | [@jridgewell/sourcemap-codec](https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec) | 1.6.0 | MIT |
-| [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas#readme) | 0.1.100 | MIT |
-| [@napi-rs/canvas-linux-x64-gnu](https://github.com/Brooooooklyn/canvas#readme) | 0.1.100 | MIT |
-| [@napi-rs/canvas-linux-x64-musl](https://github.com/Brooooooklyn/canvas#readme) | 0.1.100 | MIT |
+| [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas#readme) | 1.2.1 | MIT |
+| [@napi-rs/canvas-linux-x64-gnu](https://github.com/Brooooooklyn/canvas#readme) | 1.2.1 | MIT |
+| [@napi-rs/canvas-linux-x64-musl](https://github.com/Brooooooklyn/canvas#readme) | 1.2.1 | MIT |
 | [@oslojs/encoding](https://github.com/oslo-project/encoding#readme) | 1.1.0 | MIT |
 | [@oxc-project/types](https://oxc.rs) | 0.156.0 | MIT |
 | [@oxc-project/types](https://oxc.rs) | 0.160.0 | MIT |
@@ -185,7 +185,7 @@ Development-only tools (vitest, TypeScript, puppeteer-core, sharp, wrangler) are
 | [package-manager-detector](https://github.com/antfu-collective/package-manager-detector#readme) | 1.9.0 | MIT |
 | [pako](https://github.com/nodeca/pako) | 1.0.11 | (MIT AND Zlib) |
 | [pdf-lib](https://pdf-lib.js.org) | 1.17.1 | MIT |
-| [pdfjs-dist](https://mozilla.github.io/pdf.js/) | 5.7.284 | Apache-2.0 |
+| [pdfjs-dist](https://mozilla.github.io/pdf.js/) | 6.5.438 | Apache-2.0 |
 | [piccolore](https://github.com/delucis/piccolore#readme) | 0.1.3 | ISC |
 | [picocolors](https://github.com/alexeyraspopov/picocolors#readme) | 1.1.1 | ISC |
 | [picomatch](https://github.com/micromatch/picomatch) | 2.3.2 | MIT |

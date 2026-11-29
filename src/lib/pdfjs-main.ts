@@ -65,6 +65,9 @@ async function openDoc(file: FileIn): Promise<Awaited<ReturnType<typeof import("
       // its own, which would fetch the worker script again each time (and fail with no connection).
       worker: sharedWorker(pdfjs),
       isEvalSupported: false,
+      // pdf.js's PDF form scripting is never needed here (no forms are filled, no scripts run) and the scripting engine isn't
+      // shipped. Off explicitly: advisory GHSA-hq66-cqwq-w95j is about it being on (the default).
+      enableScripting: false,
       // Everything pdf.js may need is served from our own origin (public/pdfjs): the base-14 fonts,
       // the character maps that CJK and other CID-keyed fonts use, and the decoders for JBIG2 and
       // JPEG 2000 scans and ICC colour profiles. Without these URLs pdf.js skips them and such
@@ -102,7 +105,7 @@ function tinyPdf(): Uint8Array {
  */
 export async function warmPdfjs(): Promise<void> {
   const doc = await openDoc({ name: "warm-up.pdf", bytes: tinyPdf() });
-  if ("numPages" in doc) void doc.destroy();
+  if ("numPages" in doc) void doc.loadingTask.destroy();
 }
 
 const isDoc = (d: object | JobResult): d is { numPages: number } => typeof (d as { numPages?: number }).numPages === "number";
@@ -112,7 +115,7 @@ export async function inspectPdf(file: FileIn): Promise<JobResult> {
   const doc = await openDoc(file);
   if (!isDoc(doc)) return doc as JobResult;
   const pageCount = doc.numPages;
-  void doc.destroy();
+  void doc.loadingTask.destroy();
   return { ok: true, files: [], pageCount };
 }
 
@@ -133,7 +136,7 @@ export async function rasterizePdfToJpegs(
   let scaled = false;
   for (let pageNo = 0; pageNo < doc.numPages; pageNo++) {
     if (isCancelled()) {
-      void doc.destroy();
+      void doc.loadingTask.destroy();
       return "cancelled";
     }
     onProgress(pageNo, doc.numPages);
@@ -162,7 +165,7 @@ export async function rasterizePdfToJpegs(
     canvas.height = 0;
     page.cleanup();
   }
-  void doc.destroy();
+  void doc.loadingTask.destroy();
   onProgress(doc.numPages, doc.numPages);
   return { pages, scaled };
 }
@@ -186,7 +189,7 @@ export async function renderPdfToImages(
   let scaled = false;
   for (let i = 0; i < pages.length; i++) {
     if (isCancelled()) {
-      void doc.destroy();
+      void doc.loadingTask.destroy();
       return "cancelled";
     }
     const pageNo = pages[i]!;
@@ -215,7 +218,7 @@ export async function renderPdfToImages(
     canvas.height = 0;
     page.cleanup();
   }
-  void doc.destroy();
+  void doc.loadingTask.destroy();
   onProgress(pages.length, pages.length);
   return {
     ok: true,
