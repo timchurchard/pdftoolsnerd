@@ -9,12 +9,12 @@ name: deploy-cloudflare
 #   PUBLIC_CF_BEACON_TOKEN                        Cloudflare Web Analytics for the official site (optional; the
 #                                                 build and its CSP only mention it when this is set)
 #
-# Manual only for now. While the old monorepo still deploys the same Worker, running both would overwrite each other:
-# once the cutover is done (see README, "Official site"), replace `workflow_dispatch` with the `push` trigger below.
+# Deploys on every push to main (after the checks below pass), and can be run by hand. The old monorepo no longer
+# deploys this Worker; if it ever did again the two would overwrite each other.
 on:
   workflow_dispatch:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
