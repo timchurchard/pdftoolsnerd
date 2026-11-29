@@ -1,0 +1,46 @@
+---
+// A hub page (/pdf-tools/): one card per tool, straight to the point.
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import { pdftoolsContent, type HubContent } from "../core/index";
+import { homePath, hubPath, toolPath, liveTools } from "../lib/routes";
+
+interface Props { hub: HubContent; locale?: string }
+const { hub, locale = "en" } = Astro.props;
+const c = pdftoolsContent(locale);
+const live = new Set(liveTools());
+const tools = hub.toolIds.filter((id) => live.has(id)).map((id) => c.tools[id]!);
+---
+
+<PdfToolsLayout
+  locale={locale}
+  title={hub.title}
+  description={hub.metaDescription}
+  heading={hub.heading}
+  subheading={hub.subheading}
+  schema="website"
+  breadcrumbs={[{ name: c.site.name, path: homePath(locale) }, { name: hub.heading, path: hubPath(hub.id, locale) }]}
+>
+  <div slot="tool">
+    <ul class="cards">
+      {tools.map((t) => (
+        <li>
+          <a href={toolPath(t.id, locale)}><strong>{t.heading}</strong></a>
+          <span>{t.subheading}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div slot="seo">
+    {hub.introHtml.map((p) => <Fragment set:html={p} />)}
+    <p><a href={toolPath(c.converter.id, locale)}>{c.converter.heading}</a>: {c.converter.subheading}</p>
+  </div>
+</PdfToolsLayout>
+
+<style>
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .cards li {
+    display: grid; gap: 0.15rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.4rem; padding: 0.6rem 0.8rem;
+  }
+</style>

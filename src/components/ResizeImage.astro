@@ -1,0 +1,41 @@
+---
+// Resize images: by percentage, or fitted inside a maximum width and height. Aspect ratio always kept.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <fieldset class="opts">
+    <div class="optgrid">
+      <label><input type="radio" name="resizemode" data-opt="resizemode" value="percent" checked /> {o.scalePercent}</label>
+      <label><input type="radio" name="resizemode" data-opt="resizemode" value="fit" /> {o.fitWithin}</label>
+    </div>
+    <label data-show-when="resizemode=percent">{o.percentLabel}
+      <input type="number" data-opt="percent" min="1" max="400" step="1" value="50" />
+    </label>
+    <div class="optgrid" data-show-when="resizemode=fit">
+      <label>{o.maxWidth}
+        <input type="number" data-opt="maxwidth" min="1" step="1" placeholder="1920" />
+      </label>
+      <label>{o.maxHeight}
+        <input type="number" data-opt="maxheight" min="1" step="1" placeholder="1080" />
+      </label>
+    </div>
+  </fieldset>
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>
+
+<style>
+  .opts { border: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .opts .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .opts label { font-weight: 600; }
+  .opts input[type="number"] { font: inherit; padding: 0.3rem; width: 8rem; }
+</style>

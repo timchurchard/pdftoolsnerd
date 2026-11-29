@@ -1,0 +1,57 @@
+---
+// Crop an image: drag a box on the picture (or type the pixels to cut from each edge).
+// The behaviour lives in lib/crop-ui.ts, driven by these data-role hooks.
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const ui = pdftoolsContent(locale).ui;
+const o = ui.options;
+---
+
+<div class="croptool" data-locale={locale} data-action={tool.actionLabel} data-accept={tool.accept}>
+  <button type="button" data-role="pick" class="pick">{ui.files.chooseOne}</button>
+  <input type="file" data-role="file-input" hidden />
+  <p class="hint">{o.cropDrag}</p>
+  <div class="stage" data-role="stage" hidden>
+    <div class="canvaswrap">
+      <canvas data-role="canvas"></canvas>
+      <div class="overlay" data-role="overlay" tabindex="0" role="application"
+        aria-label={o.cropDrag}></div>
+    </div>
+    <p class="size">→ <span data-role="size-out">—</span> <button type="button" data-role="crop-reset" class="reset">{o.cropReset}</button></p>
+  </div>
+  <div class="insetgrid">
+    <label>{o.cropLeft} <input type="number" data-role="in-left" min="0" value="0" /></label>
+    <label>{o.cropTop} <input type="number" data-role="in-top" min="0" value="0" /></label>
+    <label>{o.cropRight} <input type="number" data-role="in-right" min="0" value="0" /></label>
+    <label>{o.cropBottom} <input type="number" data-role="in-bottom" min="0" value="0" /></label>
+  </div>
+  <p class="error" role="alert" data-role="error" hidden></p>
+  <div class="runrow">
+    <button type="button" data-role="run" class="run" disabled>{tool.actionLabel}</button>
+  </div>
+  <div class="results" data-role="results" hidden></div>
+</div>
+<script>
+  import { mountCrop } from "../lib/crop-ui";
+  mountCrop(document.querySelector(".croptool")!);
+</script>
+
+<style>
+  .pick { font-weight: 600; }
+  .hint { opacity: 0.85; }
+  .stage .canvaswrap { position: relative; display: inline-block; max-width: 100%; touch-action: none; }
+  .stage canvas { display: block; max-width: 100%; height: auto; }
+  .stage .overlay { position: absolute; inset: 0; cursor: crosshair; }
+  .stage .overlay:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .stage .size { margin: 0.4rem 0 0; }
+  .stage .reset { margin-left: 0.6rem; padding: 0.15rem 0.5rem; }
+  .insetgrid { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.5rem 0; }
+  .insetgrid label { display: grid; gap: 0.25rem; font-weight: 600; font-size: 0.9rem; }
+  .insetgrid input { font: inherit; padding: 0.3rem; width: 7rem; }
+  .error { color: #b3261e; color: light-dark(#b3261e, #ffb4ab); }
+  .runrow { margin: 0.5rem 0; }
+  .runrow .run { font-weight: 600; }
+  .results { display: grid; gap: 0.4rem; }
+</style>

@@ -1,0 +1,82 @@
+---
+// One tool page. The words come from the locale content in src/core (tested there); this view lays
+// them out and picks the tool component for the family. One component per family, not a copy per page.
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import FaqList from "../components/FaqList.astro";
+import ImagesToPdf from "../components/ImagesToPdf.astro";
+import PdfToImages from "../components/PdfToImages.astro";
+import MergePdf from "../components/MergePdf.astro";
+import SplitPdf from "../components/SplitPdf.astro";
+import RotatePdf from "../components/RotatePdf.astro";
+import OrganisePdf from "../components/OrganisePdf.astro";
+import ConvertImage from "../components/ConvertImage.astro";
+import ResizeImage from "../components/ResizeImage.astro";
+import CompressImage from "../components/CompressImage.astro";
+import RotateImage from "../components/RotateImage.astro";
+import CropImage from "../components/CropImage.astro";
+import CompressPdf from "../components/CompressPdf.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+import { homePath, hubPath, toolPath, liveTools } from "../lib/routes";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const c = pdftoolsContent(locale);
+const hub = c.hubs[tool.hub];
+// Only link to tools this build ships (compress arrives in Phase 4, image tools in Phase 3).
+const live = new Set(liveTools());
+---
+
+<PdfToolsLayout
+  locale={locale}
+  title={tool.title}
+  description={tool.metaDescription}
+  heading={tool.heading}
+  subheading={tool.subheading}
+  schema="webapp"
+  faqs={tool.faqs.map((f) => ({ q: f.q, a: f.aHtml }))}
+  howTo={{ name: tool.stepsHeading, steps: tool.steps }}
+  breadcrumbs={[
+    { name: c.site.name, path: homePath(locale) },
+    { name: hub.heading, path: hubPath(tool.hub, locale) },
+    { name: tool.heading, path: toolPath(tool.id, locale) },
+  ]}
+>
+  <div slot="tool">
+    {tool.family === "images-to-pdf" && <ImagesToPdf tool={tool} locale={locale} />}
+    {tool.family === "pdf-to-images" && <PdfToImages tool={tool} locale={locale} />}
+    {tool.family === "merge" && <MergePdf tool={tool} locale={locale} />}
+    {tool.family === "split" && <SplitPdf tool={tool} locale={locale} />}
+    {tool.family === "rotate" && <RotatePdf tool={tool} locale={locale} />}
+    {tool.family === "organise" && <OrganisePdf tool={tool} locale={locale} />}
+    {tool.family === "convert" && <ConvertImage tool={tool} locale={locale} />}
+    {tool.family === "resize" && <ResizeImage tool={tool} locale={locale} />}
+    {tool.family === "compress-image" && <CompressImage tool={tool} locale={locale} />}
+    {tool.family === "rotate-image" && <RotateImage tool={tool} locale={locale} />}
+    {tool.family === "crop" && <CropImage tool={tool} locale={locale} />}
+    {tool.family === "compress" && <CompressPdf tool={tool} locale={locale} />}
+  </div>
+  <div slot="seo">
+    {tool.introHtml.map((p) => <Fragment set:html={p} />)}
+
+    <h2>{tool.stepsHeading}</h2>
+    <ol>
+      {tool.steps.map((s) => <li>{s}</li>)}
+    </ol>
+
+    <h2>{tool.notesHeading}</h2>
+    <ul>
+      {tool.notesHtml.map((n) => <Fragment set:html={n} />)}
+    </ul>
+
+    <FaqList heading={c.site.faqHeading} faqs={tool.faqs} />
+
+    <h2>{c.site.relatedHeading}</h2>
+    <ul>
+      {tool.related.filter((id) => live.has(id)).map((id) => {
+        const other = c.tools[id];
+        return other ? <li><a href={toolPath(id, locale)}>{other.heading}</a></li> : null;
+      })}
+      <li><a href={hubPath(tool.hub, locale)}>{tool.hub === "image-tools" ? c.site.imageHubLink : c.site.pdfHubLink}</a></li>
+    </ul>
+  </div>
+</PdfToolsLayout>

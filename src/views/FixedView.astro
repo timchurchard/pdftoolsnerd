@@ -1,0 +1,18 @@
+---
+// The about, contact and privacy pages in any language.
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import Body from "../components/Body.astro";
+import { pdftoolsContent } from "../core/index";
+import { SITE } from "../site";
+
+interface Props { id: "about" | "contact" | "privacy"; locale?: string }
+const { id, locale = "en" } = Astro.props;
+const content = pdftoolsContent(locale);
+const t = content.fixed[id];
+const updated = new Date(`${SITE.privacyUpdated}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const subheading = id === "privacy" ? content.site.privacyUpdated(updated) : t.subheading;
+---
+
+<PdfToolsLayout locale={locale} title={t.title} description={t.description} heading={t.heading} subheading={subheading} schema="page">
+  <div slot="tool"><Body html={t.body ?? ""} /></div>
+</PdfToolsLayout>

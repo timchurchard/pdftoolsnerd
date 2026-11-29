@@ -1,0 +1,46 @@
+---
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import { pdftoolsContent } from "../core/index";
+import { toolPath } from "../lib/routes";
+import { liveTools } from "../lib/routes";
+
+interface Props { locale?: string }
+const { locale = "en" } = Astro.props;
+const c = pdftoolsContent(locale);
+const live = new Set(liveTools());
+const tools = c.popularTools.filter((id) => live.has(id)).map((id) => c.tools[id]!);
+---
+
+<PdfToolsLayout
+  locale={locale}
+  title={c.site.homeTitle}
+  description={c.site.homeDescription}
+  heading={c.site.homeHeading}
+  subheading={c.site.tagline}
+  schema="website"
+>
+  <div slot="tool">
+    <ul class="cards">
+      {tools.map((t) => (
+        <li>
+          <a href={toolPath(t.id, locale)}><strong>{t.heading}</strong></a>
+          <span>{t.subheading}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div slot="seo">
+    <p>{c.site.homeIntro}</p>
+    {c.site.homeMoreHtml.map((p) => <Fragment set:html={p} />)}
+    <p><a href={toolPath(c.converter.id, locale)}>{c.converter.heading}</a> — {c.converter.subheading}</p>
+  </div>
+</PdfToolsLayout>
+
+<style>
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .cards li {
+    display: grid; gap: 0.15rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.4rem; padding: 0.6rem 0.8rem;
+  }
+</style>

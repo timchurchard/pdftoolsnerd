@@ -1,0 +1,43 @@
+---
+// Rotate PDF: 90, 180 or 270 degrees, on all pages or the ones chosen.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <fieldset class="opts">
+    <div class="optgrid">
+      <label><input type="radio" name="which" data-opt="which" value="all" checked /> {o.allPages}</label>
+      <label><input type="radio" name="which" data-opt="which" value="chosen" /> {o.chosenPages}</label>
+    </div>
+    <label class="pages" data-show-when="which=chosen">{o.whichPages}
+      <input type="text" data-opt="pages" placeholder="1-3, 5" />
+      <span class="hint">{o.whichPagesHint}</span>
+    </label>
+    <label>{o.rotateBy}
+      <select data-opt="degrees">
+        <option value="90" selected>90°</option>
+        <option value="180">180°</option>
+        <option value="270">270°</option>
+      </select>
+    </label>
+  </fieldset>
+  <FileDrop locale={locale} multiple={false} accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>
+
+<style>
+  .opts { border: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+  .opts .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .opts label { font-weight: 600; }
+  .opts label.pages { display: grid; gap: 0.25rem; max-width: 24rem; }
+  .opts .hint { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+  .opts input[type="text"], .opts select { font: inherit; padding: 0.3rem; }
+</style>

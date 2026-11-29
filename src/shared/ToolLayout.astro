@@ -1,0 +1,155 @@
+---
+// Page shell for every page: SEO head, tool slot, SEO text slot, footer.
+interface Props {
+  title: string; // <title>, ~60 chars
+  description: string; // meta description, ~155 chars
+  heading: string; // <h1>
+  siteName: string;
+  subheading?: string; // short line under the <h1>
+  mascot?: { src: string; alt: string; size?: number }; // shown beside the heading
+  icons?: boolean; // site provides /favicon-32.png, /favicon-192.png, /apple-touch-icon.png
+  ogImage?: { src: string; alt: string; width: number; height: number }; // share card, e.g. 1200x630
+  jsonLd?: Record<string, unknown>; // schema.org structured data for this page
+  analyticsToken?: string; // Cloudflare Web Analytics beacon token; omit to disable analytics
+  footerLinks?: { href: string; label: string }[];
+  noindex?: boolean; // keep the page out of search results (e.g. the 404 page)
+  // Language support. All optional, with English defaults, so sites that ignore them render exactly as before.
+  lang?: string; // <html lang>, e.g. "en" or "fr-FR"
+  ogLocale?: string; // Open Graph locale, e.g. "en_GB"; omitted when not given
+  homeHref?: string; // where the site name in the header links to (default "/")
+  privacyNote?: string; // the line under the tool
+  feedbackText?: string; // the footer line before the contact address
+  feedbackSubject?: string; // the start of the subject of the prefilled email
+  emailUser?: string; // the part of the contact address before the @ (the domain is the site's own)
+  // The same page in each language. Alternate-language links and the language switcher appear only when there is more than one.
+  alternates?: { hreflang: string; href: string; label: string }[];
+}
+const {
+  title, description, heading, siteName, subheading, mascot, icons, ogImage,
+  jsonLd, analyticsToken, footerLinks = [], noindex = false,
+  lang = "en", ogLocale, homeHref = "/", privacyNote = "Runs in your browser. Nothing you type is uploaded.",
+  alternates = [],
+  feedbackText = "Spotted a mistake or have an idea? Email", feedbackSubject = "Feedback", emailUser = "admin",
+} = Astro.props;
+const multilingual = alternates.length > 1;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const here = Astro.site?.hostname;
+const contactDomain = here ?? "";
+// "<" is escaped so the JSON can never close the script tag.
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : undefined;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    {ogLocale && <meta property="og:locale" content={ogLocale} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={absolute(ogImage.src)} />}
+    {ogImage && <meta property="og:image:alt" content={ogImage.alt} />}
+    {ogImage && <meta property="og:image:width" content={String(ogImage.width)} />}
+    {ogImage && <meta property="og:image:height" content={String(ogImage.height)} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={absolute(ogImage.src)} />}
+    {ogImage && <meta name="twitter:image:alt" content={ogImage.alt} />}
+    {multilingual && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={absolute(a.href)} />)}
+    {multilingual && <link rel="alternate" hreflang="x-default" href={absolute(alternates[0]!.href)} />}
+    {icons && <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />}
+    {icons && <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />}
+    {icons && <link rel="apple-touch-icon" href="/apple-touch-icon.png" />}
+    {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
+    {analyticsToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+      />
+    )}
+    <style is:global>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { margin: 0 auto; max-width: 48rem; padding: 1rem; line-height: 1.5; }
+      textarea, input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+      button { font: inherit; padding: .4rem .9rem; cursor: pointer; }
+      .hero { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
+      .hero img { height: auto; }
+      .hero h1 { margin: 0; }
+      .hero .subheading { margin: .25rem 0 0; opacity: .75; font-size: 1.1rem; }
+      .tool { display: grid; gap: .75rem; margin: 1rem 0 2rem; }
+      .privacy { opacity: .7; font-size: .9rem; }
+      .site-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-size: .9rem; opacity: .8; }
+      .site-footer nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+      .site-footer .feedback { margin: .75rem 0 0; }
+    </style>
+  </head>
+  <body>
+    <header style={multilingual ? "display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem" : undefined}>
+      <a href={homeHref}>{siteName}</a>
+      {multilingual && (
+        <nav class="lang-switch" aria-label="Language" style="display:flex;gap:.75rem;font-size:.9rem">
+          {alternates.map((a) => <a href={a.href} hreflang={a.hreflang} lang={a.hreflang} aria-current={a.hreflang === lang ? "true" : undefined}>{a.label}</a>)}
+        </nav>
+      )}
+    </header>
+    <main>
+      <div class="hero">
+        {mascot && (
+          <img
+            id="mascot"
+            src={mascot.src}
+            fetchpriority="high"
+            alt={mascot.alt}
+            width={mascot.size ?? 140}
+            height={mascot.size ?? 140}
+          />
+        )}
+        <div>
+          <h1>{heading}</h1>
+          {subheading && <p class="subheading">{subheading}</p>}
+        </div>
+      </div>
+      <section class="tool"><slot name="tool" /></section>
+      <p class="privacy">{privacyNote}</p>
+      <section class="seo"><slot name="seo" /></section>
+    </main>
+    <footer class="site-footer">
+      {footerLinks.length > 0 && (
+        <nav aria-label="Site">
+          {footerLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+        </nav>
+      )}
+      {contactDomain && (
+        <p class="feedback" data-user={emailUser} data-domain={contactDomain} data-subject={feedbackSubject} data-text={feedbackText}>
+          {feedbackText} {emailUser} [at] {contactDomain}.
+        </p>
+      )}
+      <p>&copy; {new Date().getFullYear()} {siteName}</p>
+    </footer>
+    <script>
+      // The address is put together here, so it is not in the page's HTML for simple scrapers. The email opens with the page
+      // address and browser filled in (the sender can read and edit them before sending).
+      document.querySelectorAll<HTMLElement>(".site-footer .feedback").forEach((el) => {
+        const address = `${el.dataset.user}@${el.dataset.domain}`;
+        const subject = `${el.dataset.subject}: ${document.title}`.slice(0, 120);
+        const body = `\n\nPlease describe what you saw, and what you expected.\n\n---\nPage: ${location.href}\nBrowser: ${navigator.userAgent}\n(Delete anything you would rather not send.)`;
+        const link = document.createElement("a");
+        link.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        link.textContent = address;
+        el.innerHTML = "";
+        el.append(`${el.dataset.text} `, link, ".");
+      });
+    </script>
+  </body>
+</html>

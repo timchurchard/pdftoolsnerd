@@ -1,0 +1,16 @@
+---
+// Merge PDFs: order and per-file turning in the list, nothing else to configure.
+import FileDrop from "./FileDrop.astro";
+import type { ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>

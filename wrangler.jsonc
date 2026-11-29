@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers static assets config.
+  // The zone for the domain must be in the same Cloudflare account.
+  "name": "utility-pdftools",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "./dist" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "pdftoolsnerd.com", "custom_domain": true }]
+}

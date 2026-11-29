@@ -1,0 +1,49 @@
+{
+  "name": "pdftoolsnerd",
+  "version": "0.1.0",
+  "description": "Free PDF and image tools that run in your browser. Your files never leave your device.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timchurchard/pdftoolsnerd.git"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "make-assets": "node assets/make-assets.mjs",
+    "e2e": "astro build && node e2e/run.mjs",
+    "e2e:run": "node e2e/run.mjs",
+    "seo": "astro build && node scripts/seo-audit.mjs dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.6",
+    "astro": "7.4.13",
+    "fflate": "0.8.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.7.284"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "puppeteer-core": "25.19.0",
+    "sharp": "0.35.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1",
+    "wrangler": "4.168.0"
+  }
+}

@@ -1,0 +1,28 @@
+---
+// Tool pages (/jpg-to-pdf/), hub pages (/pdf-tools/) and the converter page (/pdf-converter/) share
+// one route: the slug comes from the content, and only tools this build ships are generated.
+import ToolPageView from "../views/ToolPageView.astro";
+import HubView from "../views/HubView.astro";
+import ConverterView from "../views/ConverterView.astro";
+import { pdftoolsContent } from "../core/index";
+import { LIVE_HUBS, LIVE_TOOL_IDS } from "../lib/routes";
+
+export function getStaticPaths() {
+  const content = pdftoolsContent("en");
+  const tools = LIVE_TOOL_IDS.filter((id) => content.tools[id]).map((id) => ({
+    params: { slug: id },
+    props: { toolId: id as string, hub: undefined as string | undefined },
+  }));
+  const hubs = LIVE_HUBS.map((id) => ({
+    params: { slug: id },
+    props: { toolId: undefined as string | undefined, hub: id },
+  }));
+  const converter = [{ params: { slug: content.converter.id }, props: { toolId: undefined, hub: undefined } }];
+  return [...tools, ...hubs, ...converter];
+}
+
+const { toolId, hub } = Astro.props;
+const content = pdftoolsContent("en");
+---
+
+{toolId ? <ToolPageView tool={content.tools[toolId]!} locale="en" /> : hub ? <HubView hub={content.hubs[hub as "pdf-tools"]} locale="en" /> : <ConverterView locale="en" />}

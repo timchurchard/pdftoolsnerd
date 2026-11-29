@@ -1,0 +1,22 @@
+---
+// Rotate and flip images: the buttons are on each file's card, so a batch can mix turns and mirrors.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <p class="hint">{o.flipHint}</p>
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>
+
+<style>
+  .hint { opacity: 0.85; }
+</style>

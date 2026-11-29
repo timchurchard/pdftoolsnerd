@@ -1,0 +1,67 @@
+---
+// Image format conversions (png-to-jpg, jpg-to-png, webp-to-jpg, webp-to-png, svg-to-png,
+// image-converter): one component, the mode fixes the pair. "any" adds a format picker.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const ui = pdftoolsContent(locale).ui;
+const o = ui.options;
+const mode = tool.mode;
+const any = mode === "any";
+// Fixed pairs: only conversions to JPG need quality and a background colour.
+const toJpg = !any && mode.endsWith("-to-jpg");
+const extName: Record<string, string> = { jpeg: "JPG", png: "PNG", webp: "WebP" };
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={mode} data-locale={locale} data-action={tool.actionLabel}>
+  {any && (
+    <div class="optgrid">
+      <label>{o.outputFormat}
+        <select data-opt="format">
+          <option value="jpeg" selected>JPG</option>
+          <option value="png">{extName.png}</option>
+          <option value="webp">{extName.webp}</option>
+        </select>
+      </label>
+      <label data-show-when="format=jpeg">{o.quality} <output data-role="quality-out">85%</output>
+        <input type="range" data-opt="quality" min="50" max="95" step="5" value="85" />
+      </label>
+      <label data-show-when="format=jpeg">{o.backgroundColour}
+        <input type="color" data-opt="background" value="#ffffff" />
+        <span class="hint">{o.backgroundHint}</span>
+      </label>
+    </div>
+  )}
+  {toJpg && (
+    <div class="optgrid">
+      <label>{o.quality} <output data-role="quality-out">85%</output>
+        <input type="range" data-opt="quality" min="50" max="95" step="5" value="85" />
+      </label>
+      <label>{o.backgroundColour}
+        <input type="color" data-opt="background" value="#ffffff" />
+        <span class="hint">{o.backgroundHint}</span>
+      </label>
+    </div>
+  )}
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+  const quality = document.querySelector<HTMLInputElement>("[data-opt='quality']");
+  const out = document.querySelector<HTMLOutputElement>("[data-role='quality-out']");
+  if (quality && out) {
+    const show = () => (out.value = `${quality.value}%`);
+    quality.addEventListener("input", show);
+    show();
+  }
+</script>
+
+<style>
+  .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; align-items: start; }
+  .optgrid label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .optgrid select, .optgrid input[type="text"] { font: inherit; padding: 0.3rem; min-width: 8rem; }
+  .hint { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+</style>

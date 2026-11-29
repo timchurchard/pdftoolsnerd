@@ -1,0 +1,49 @@
+---
+// PDF to images (pdf-to-jpg, pdf-to-png): one component, the mode fixes the output format.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const ui = pdftoolsContent(locale).ui;
+const o = ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <div class="optgrid">
+    <label>{o.resolution}
+      <select data-opt="scale">
+        <option value="1" selected>{o.normalRes}</option>
+        <option value="2">{o.highRes}</option>
+      </select>
+    </label>
+    {tool.mode === "jpg" && (
+      <label>{o.quality} <output data-role="quality-out">85%</output>
+        <input type="range" data-opt="quality" min="50" max="95" step="5" value="85" />
+      </label>
+    )}
+    <label>{o.whichPages}
+      <input type="text" data-opt="pages" placeholder="1-3, 5, 8-" />
+      <span class="hint">{o.whichPagesHint}</span>
+    </label>
+  </div>
+  <FileDrop locale={locale} multiple={false} accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+  const quality = document.querySelector<HTMLInputElement>("[data-opt='quality']");
+  const out = document.querySelector<HTMLOutputElement>("[data-role='quality-out']");
+  if (quality && out) {
+    const show = () => (out.value = `${quality.value}%`);
+    quality.addEventListener("input", show);
+    show();
+  }
+</script>
+
+<style>
+  .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; align-items: start; }
+  .optgrid label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .optgrid select, .optgrid input[type="text"] { font: inherit; padding: 0.3rem; min-width: 10rem; }
+  .optgrid .hint { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+</style>

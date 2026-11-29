@@ -1,0 +1,54 @@
+---
+// Images to PDF (jpg-to-pdf, png-to-pdf, image-to-pdf): one component, the mode fixes what it accepts.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <fieldset class="opts">
+    <legend>{o.pageSize}</legend>
+    <label><input type="radio" name="pagesize" data-opt="pagesize" value="a4" checked /> {o.a4}</label>
+    <label><input type="radio" name="pagesize" data-opt="pagesize" value="letter" /> {o.letter}</label>
+    <label><input type="radio" name="pagesize" data-opt="pagesize" value="fit" /> {o.fitToImage}</label>
+  </fieldset>
+  <div class="optgrid">
+    <label>{o.orientation}
+      <select data-opt="orientation">
+        <option value="auto" selected>{o.auto}</option>
+        <option value="portrait">{o.portrait}</option>
+        <option value="landscape">{o.landscape}</option>
+      </select>
+    </label>
+    <label>{o.margin}
+      <select data-opt="margin">
+        <option value="none" selected>{o.noMargin}</option>
+        <option value="small">{o.smallMargin}</option>
+        <option value="big">{o.bigMargin}</option>
+      </select>
+    </label>
+    <label>{o.imageFit}
+      <select data-opt="fit">
+        <option value="fit" selected>{o.fitWhole}</option>
+        <option value="fill">{o.fillPage}</option>
+      </select>
+    </label>
+  </div>
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>
+
+<style>
+  .opts { border: none; padding: 0; margin: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+  .opts legend { padding: 0; font-weight: 600; width: 100%; }
+  .opts label { display: inline-flex; gap: 0.3rem; align-items: center; }
+  .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .optgrid label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .optgrid select { font: inherit; padding: 0.3rem; }
+</style>

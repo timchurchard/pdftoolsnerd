@@ -1,0 +1,29 @@
+{
+  "negative_prompt": "photorealistic, gradient, complex background, text, letters, watermark, signature, extra limbs, extra fingers, blurry, low quality, deformed",
+  "images": [
+    {
+      "word": "mascot head",
+      "filename": "raccoon-head.png",
+      "seed": 8503,
+      "prompt": "flat vector cartoon logo icon of a cute simple raccoon's head only, a single wide head shape on its own like a sticker, wearing large round glasses, soft grey fur with a black bandit mask patch across both eyes drawn around the glasses, white muzzle and white patches above the eyes, small pointed ears with dark tips, dark oval nose, friendly smile, the bottom edge of the picture is the rounded chin outline, no neck, no shoulders, no body, centered with generous white margin all around, dark charcoal outlines, minimal shading, solid colors, plain white background"
+    },
+    {
+      "word": "mascot thinking",
+      "filename": "raccoon-thinking.png",
+      "seed": 8402,
+      "prompt": "flat vector cartoon mascot, full body cute simple raccoon wearing large round glasses, soft grey fur, black bandit mask around the eyes, cream white face and belly, small dark nose, small pointed ears with dark tips, bushy tail with dark and light rings held low behind it, thoughtful pose with one paw raised to the chin, head tilted slightly to one side, calm curious wide-open eyes looking up, small soft smile, nothing else in the picture, dark charcoal outlines, minimal shading, solid colors, centered, plain white background"
+    },
+    {
+      "word": "mascot found it",
+      "filename": "raccoon-found-it.png",
+      "seed": 8403,
+      "prompt": "flat vector cartoon mascot, full body cute simple raccoon wearing large round glasses, soft grey fur, black bandit mask around the eyes, cream white face and belly, small dark nose, small pointed ears with dark tips, bushy tail with dark and light rings held low behind it, joyful celebration pose with both paws raised high in the air, happy open smile, dark charcoal outlines, minimal shading, solid colors, centered, plain white background"
+    },
+    {
+      "word": "mascot shrug",
+      "filename": "raccoon-shrug.png",
+      "seed": 8404,
+      "prompt": "flat vector cartoon mascot, full body cute simple raccoon wearing large round glasses, soft grey fur, black bandit mask around the eyes, cream white face and belly, small dark nose, small pointed ears with dark tips, bushy tail with dark and light rings held low behind it, classic shrug pose: both forearms bent upward at the elbows and held out to the sides at waist height, both open paws turned palms-up and facing the viewer, shoulders hunched up, head tilted to one side, small sheepish smile, dark charcoal outlines, minimal shading, solid colors, centered, plain white background"
+    }
+  ]
+}

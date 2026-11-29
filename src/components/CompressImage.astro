@@ -1,0 +1,47 @@
+---
+// Compress images: keep the format, or switch to JPG or WebP where the real savings are.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <div class="optgrid">
+    <label>{o.outputFormat}
+      <select data-opt="format">
+        <option value="keep" selected>{o.keepFormat}</option>
+        <option value="jpeg">JPG</option>
+        <option value="webp">WebP</option>
+      </select>
+    </label>
+    <label>{o.quality} <output data-role="quality-out">75%</output>
+      <input type="range" data-opt="quality" min="40" max="95" step="5" value="75" />
+    </label>
+    <label data-show-when="format=jpeg">{o.backgroundColour}
+      <input type="color" data-opt="background" value="#ffffff" />
+      <span class="hint">{o.backgroundHint}</span>
+    </label>
+  </div>
+  <FileDrop locale={locale} multiple accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+  const quality = document.querySelector<HTMLInputElement>("[data-opt='quality']");
+  const out = document.querySelector<HTMLOutputElement>("[data-role='quality-out']");
+  if (quality && out) {
+    const show = () => (out.value = `${quality.value}%`);
+    quality.addEventListener("input", show);
+    show();
+  }
+</script>
+
+<style>
+  .optgrid { display: flex; gap: 1rem; flex-wrap: wrap; align-items: start; }
+  .optgrid label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .optgrid select { font: inherit; padding: 0.3rem; min-width: 10rem; }
+  .hint { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+</style>

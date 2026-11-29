@@ -1,0 +1,47 @@
+---
+// The honest "pdf converter" page: what a browser can convert, linked straight to the tool that does it,
+// and what it can't, said plainly.
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import FaqList from "../components/FaqList.astro";
+import { pdftoolsContent } from "../core/index";
+import { homePath, toolPath, liveTools } from "../lib/routes";
+
+interface Props { locale?: string }
+const { locale = "en" } = Astro.props;
+const c = pdftoolsContent(locale);
+const conv = c.converter;
+const live = new Set(liveTools());
+---
+
+<PdfToolsLayout
+  locale={locale}
+  title={conv.title}
+  description={conv.metaDescription}
+  heading={conv.heading}
+  subheading={conv.subheading}
+  schema="page"
+  faqs={conv.faqs.map((f) => ({ q: f.q, a: f.aHtml }))}
+  breadcrumbs={[{ name: c.site.name, path: homePath(locale) }, { name: conv.heading, path: toolPath(conv.id, locale) }]}
+>
+  <div slot="tool">
+    {conv.introHtml.map((p) => <Fragment set:html={p} />)}
+  </div>
+  <div slot="seo">
+    <h2>{conv.canDoHeading}</h2>
+    <ul>
+      {conv.canDo.filter((entry) => live.has(entry.toolId)).map((entry) => {
+        const tool = c.tools[entry.toolId];
+        return tool ? (
+          <li><a href={toolPath(tool.id, locale)}>{tool.heading}</a>: {entry.line}</li>
+        ) : null;
+      })}
+    </ul>
+
+    <h2>{conv.cantDoHeading}</h2>
+    <ul>
+      {conv.cantDoHtml.map((li) => <Fragment set:html={li} />)}
+    </ul>
+
+    <FaqList heading={c.site.faqHeading} faqs={conv.faqs} />
+  </div>
+</PdfToolsLayout>

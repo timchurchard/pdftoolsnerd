@@ -1,0 +1,94 @@
+---
+// Site-wide defaults: name, structured data, analytics and footer links. Every word it adds comes from the
+// locale's content, so a new language needs no change here.
+import ToolLayout from "../shared/ToolLayout.astro";
+import { pdftoolsContent } from "../core/index";
+import { SITE } from "../site";
+import { fixedPath, homePath } from "../lib/routes";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  subheading?: string;
+  // "webapp": a tool (WebApplication); "website": the home page (WebSite); "page": plain page.
+  schema?: "webapp" | "website" | "page";
+  // Questions and answers shown on the page, also published as FAQPage structured data.
+  faqs?: { q: string; a: string }[];
+  // The tool's how-to steps, published as HowTo structured data (they are real steps, shown on the page).
+  howTo?: { name: string; steps: string[] };
+  // Trail for the BreadcrumbList, starting at the home page. Paths, not full URLs.
+  breadcrumbs?: { name: string; path: string }[];
+  noindex?: boolean;
+  locale?: string;
+}
+const { locale = "en", subheading, schema, faqs, howTo, breadcrumbs, ...rest } = Astro.props;
+const content = pdftoolsContent(locale);
+const { site } = content;
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+
+const url = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const siteEntity = { "@type": "WebSite", name: SITE.name, url: `https://${SITE.domain}/` };
+const main =
+  schema === "webapp"
+    ? {
+        "@type": "WebApplication",
+        name: rest.heading,
+        description: rest.description,
+        url,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        inLanguage: locale,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+        isPartOf: siteEntity,
+      }
+    : schema === "website"
+      ? { ...siteEntity, description: rest.description, inLanguage: locale }
+      : schema === "page"
+        ? { "@type": "WebPage", name: rest.heading, description: rest.description, url, inLanguage: locale, isPartOf: siteEntity }
+        : undefined;
+// A page with FAQs is also typed FAQPage (one entity with two types).
+const mainEntity = faqs?.length
+  ? faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
+  : undefined;
+const mainNode = main ? { ...main, ...(mainEntity ? { "@type": [main["@type"], "FAQPage"], mainEntity } : {}) } : undefined;
+const crumbNode = breadcrumbs?.length
+  ? {
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbs.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: abs(b.path) })),
+    }
+  : undefined;
+const howToNode = howTo
+  ? {
+      "@type": "HowTo",
+      name: howTo.name,
+      step: howTo.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, text: s })),
+    }
+  : undefined;
+const nodes = [mainNode, howToNode, crumbNode].filter(Boolean);
+const jsonLd = nodes.length ? { "@context": "https://schema.org", "@graph": nodes } : undefined;
+
+const footerLinks = site.footer.map((l) => ({ href: l.to === "home" ? homePath(locale) : fixedPath(l.to, locale), label: l.label }));
+---
+
+<ToolLayout
+  {...rest}
+  subheading={subheading ?? site.tagline}
+  siteName={SITE.name}
+  icons
+  ogImage={{ src: "/og-image.png", alt: site.ogImageAlt, width: 1200, height: 630 }}
+  mascot={{ src: "/mascot-thinking.webp", alt: site.mascotAlts.thinking }}
+  jsonLd={jsonLd}
+  analyticsToken={SITE.cfBeaconToken || undefined}
+  lang={locale}
+  homeHref={homePath(locale)}
+  privacyNote={site.privacyNote}
+  feedbackText={site.feedbackText}
+  feedbackSubject={site.feedbackSubject}
+  footerLinks={footerLinks}
+>
+  <slot name="tool" slot="tool" />
+  <slot name="seo" slot="seo" />
+</ToolLayout>

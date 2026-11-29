@@ -1,0 +1,65 @@
+---
+// The shared file-drop part of every tool: drop zone with a real button, the chosen-file list,
+// warnings and errors, the run/cancel pair, announced progress, and the download area.
+// The behaviour comes from lib/tool-main.ts, which drives these data-role hooks.
+import { pdftoolsContent } from "../core/index";
+
+interface Props {
+  locale: string;
+  multiple: boolean;
+  accept: string;
+  action: string; // the main button, e.g. "Make the PDF"
+}
+const { locale, multiple, accept, action } = Astro.props;
+const ui = pdftoolsContent(locale).ui;
+---
+
+<div class="dropzone" data-role="dropzone">
+  <p class="droptext">{ui.files.dropHere} — {ui.files.or}</p>
+  <button type="button" data-role="pick" class="pick">{multiple ? ui.files.choose : ui.files.chooseOne}</button>
+  <input type="file" data-role="file-input" hidden multiple={multiple || undefined} accept={accept} />
+</div>
+{multiple && <button type="button" data-role="clear" class="clear">{ui.files.clear}</button>}
+<ul class="filelist" data-role="list" hidden></ul>
+<p class="warning" data-role="warning" hidden></p>
+<p class="error" role="alert" data-role="error" hidden></p>
+<div class="runrow">
+  <button type="button" data-role="run" class="run" disabled>{action}</button>
+  <button type="button" data-role="cancel" class="cancel" hidden>{ui.progress.cancel}</button>
+</div>
+<div class="progress" data-role="progress" hidden>
+  <progress data-role="bar" max="1" value="0"></progress>
+  <span class="progresstext" data-role="progress-text" aria-live="polite">{ui.progress.working}</span>
+</div>
+<div class="results" data-role="results" hidden></div>
+
+<style>
+  .dropzone {
+    border: 2px dashed color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+  }
+  .dropzone .droptext { margin: 0 0 0.5rem; }
+  .dropzone.dragover { border-color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
+  .filelist { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+  .filelist li {
+    display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.4rem; padding: 0.4rem 0.6rem;
+  }
+  .filelist .thumb img { width: 3rem; height: 3rem; object-fit: contain; border-radius: 0.25rem; }
+  .filelist .thumb .pdficon { font-size: 1.6rem; display: inline-block; width: 3rem; text-align: center; }
+  .filelist .meta { flex: 1; min-width: 12rem; overflow-wrap: anywhere; }
+  .filelist .size { opacity: 0.7; }
+  .filelist .itembtns { display: flex; gap: 0.25rem; }
+  .filelist .itembtns button { padding: 0.25rem 0.5rem; }
+  .warning { opacity: 0.85; }
+  .error { color: #b3261e; color: light-dark(#b3261e, #ffb4ab); }
+  .runrow { display: flex; gap: 0.6rem; align-items: center; }
+  .runrow .run { font-weight: 600; }
+  .progress { display: flex; gap: 0.6rem; align-items: center; }
+  .progress progress { flex: 1; min-width: 8rem; height: 1rem; }
+  .results { display: grid; gap: 0.4rem; }
+  .results a { overflow-wrap: anywhere; }
+</style>

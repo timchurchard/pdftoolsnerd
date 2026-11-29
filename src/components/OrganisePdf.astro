@@ -1,0 +1,27 @@
+---
+// Delete PDF pages: mark the pages to remove; the rest are kept in their original order.
+import FileDrop from "./FileDrop.astro";
+import { pdftoolsContent, type ToolContent } from "../core/index";
+
+interface Props { tool: ToolContent; locale?: string }
+const { tool, locale = "en" } = Astro.props;
+const o = pdftoolsContent(locale).ui.options;
+---
+
+<div class="pdftool" data-family={tool.family} data-mode={tool.mode} data-locale={locale} data-action={tool.actionLabel}>
+  <label class="pages">{o.pagesToDelete}
+    <input type="text" data-opt="pages" placeholder="1-3, 5, last" />
+    <span class="hint">{o.whichPagesHint}</span>
+  </label>
+  <FileDrop locale={locale} multiple={false} accept={tool.accept} action={tool.actionLabel} />
+</div>
+<script>
+  import { mountTool } from "../lib/tool-main";
+  mountTool(document.querySelector(".pdftool")!);
+</script>
+
+<style>
+  .pages { display: grid; gap: 0.25rem; max-width: 24rem; font-weight: 600; }
+  .pages input { font: inherit; padding: 0.3rem; }
+  .hint { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+</style>

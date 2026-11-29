@@ -1,0 +1,24 @@
+---
+import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
+import { pdftoolsContent } from "../core/index";
+import { homePath, hubPath, toolPath } from "../lib/routes";
+import { LIVE_TOOL_IDS } from "../lib/routes";
+
+interface Props { locale?: string }
+const { locale = "en" } = Astro.props;
+const c = pdftoolsContent(locale);
+const t = c.fixed.notFound;
+---
+
+<PdfToolsLayout locale={locale} title={t.title} description={t.description} heading={t.heading} subheading={t.subheading} noindex>
+  <div slot="tool">
+    <ul>
+      {LIVE_TOOL_IDS.map((id) => {
+        const tool = c.tools[id];
+        return tool ? <li><a href={toolPath(id, locale)}>{tool.heading}</a></li> : null;
+      })}
+      <li><a href={hubPath("pdf-tools", locale)}>{c.site.pdfHubLink}</a></li>
+    </ul>
+    <p>{c.site.notFoundGoHome}: <a href={homePath(locale)}>{c.site.name}</a>.</p>
+  </div>
+</PdfToolsLayout>

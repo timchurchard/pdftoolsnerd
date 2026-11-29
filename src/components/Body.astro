@@ -1,0 +1,21 @@
+---
+// Renders a fixed page's long text: our own HTML (never user input). {{@email}} and {{@analytics}} markers are
+// replaced by the real thing.
+import EmailLink from "./EmailLink.astro";
+import { SITE } from "../site";
+
+interface Props { html: string }
+const { html } = Astro.props;
+const analytics = SITE.cfBeaconToken
+  ? "<p>We count page views with Cloudflare Web Analytics, a privacy-focused service. It doesn't use cookies and doesn't follow you across other websites. It never sees the files you work on — it can't, because they never leave your device.</p>"
+  : "<p>We don't currently use analytics. If that changes, we'll update this policy first.</p>";
+const parts = html.split(/(\{\{@\w+\}\})/);
+---
+
+{parts.map((part) => {
+  const marker = part.match(/^\{\{@(\w+)\}\}$/)?.[1];
+  if (!marker) return <Fragment set:html={part} />;
+  if (marker === "email") return <EmailLink />;
+  if (marker === "analytics") return <Fragment set:html={analytics} />;
+  return null;
+})}
