@@ -29,6 +29,7 @@
     "make-assets": "node assets/make-assets.mjs",
     "e2e": "astro build && node e2e/run.mjs",
     "e2e:run": "node e2e/run.mjs",
+    "e2e:docker": "node scripts/e2e-docker.mjs",
     "seo": "astro build && node scripts/seo-audit.mjs dist",
     "sums": "node scripts/sha256sums.mjs dist",
     "licenses:update": "node scripts/third-party-licenses.mjs",

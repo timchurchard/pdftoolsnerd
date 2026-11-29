@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://pdftoolsnerd.com/sitemap-index.xml

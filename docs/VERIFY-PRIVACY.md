@@ -81,7 +81,9 @@ No output from `diff` means every file in your `dist/` is identical to the one i
 
 - two builds in the same folder give identical output;
 - a build from a copy of the source in a different folder, after a fresh `pnpm install --frozen-lockfile`, gives identical output;
-- the footer year changes with `SOURCE_DATE_EPOCH` and nothing else does.
+- the footer year changes with `SOURCE_DATE_EPOCH` and nothing else does;
+- the site files inside the Docker image (built on Alpine Linux, Node 24.7.0) are byte-identical to a local build on Debian
+  (259 files, same commit, same `SOURCE_DATE_EPOCH`). The release workflow builds the image the same way.
 
 **What has not been checked:** other operating systems or CPU types, other Node versions (Astro 7.4 refuses anything below
 22.23.4, and only 24.7.0 was tried), or a different pnpm version. If your hashes differ, that is worth an issue: say your
@@ -94,7 +96,7 @@ with `SHA256SUMS`, or use check 6.
 ## 6. Run your own copy
 
 The output is plain static files, so you can serve them from your own machine or network and never use ours. See
-[`SELF-HOSTING.md`](SELF-HOSTING.md) (added with the Docker image).
+[`SELF-HOSTING.md`](SELF-HOSTING.md): `docker run -p 8080:8080 ghcr.io/timchurchard/pdftoolsnerd` or any web server.
 
 ## What none of this covers
 

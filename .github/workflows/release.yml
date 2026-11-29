@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write # to create the release and attach the files
+  packages: write # to publish the Docker image to ghcr.io
 
 jobs:
   release:
@@ -36,6 +37,18 @@ jobs:
           pnpm --silent sums > SHA256SUMS
           (cd dist && zip -qr -X "../pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip" .)
           sha256sum "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip" > "pdftoolsnerd-${GITHUB_REF_NAME}-dist.zip.sha256"
+      # The image is built from the same commit with the same SOURCE_DATE_EPOCH, so the site files inside it are the
+      # release's files (checked by comparing the two on 2026-11-29: identical). Plain `docker` commands, no extra actions.
+      - name: Build and publish the Docker image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY}"
+          version="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --build-arg SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" -t "$image:$version" -t "$image:latest" .
+          docker push "$image:$version"
+          docker push "$image:latest"
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}

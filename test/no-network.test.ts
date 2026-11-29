@@ -81,7 +81,7 @@ describe("no tool code talks to the network", () => {
   });
 
   it("the page's own code never mentions a third-party host (the beacon excepted)", () => {
-    const hosts = /https?:\/\/(?=[a-z0-9])(?!(?:www\.)?(?:pdftoolsnerd\.com|github\.com\/timchurchard|creativecommons\.org|www\.cloudflare\.com|static\.cloudflareinsights\.com|schema\.org|www\.w3\.org))/i;
+    const hosts = /https?:\/\/(?=[a-z0-9])(?!(?:www\.)?(?:pdftoolsnerd\.com|github\.com\/timchurchard|creativecommons\.org|opensource\.org|www\.cloudflare\.com|static\.cloudflareinsights\.com|schema\.org|www\.w3\.org))/i;
     for (const file of code) {
       const hit = readFileSync(file, "utf8").match(hosts);
       expect(hit, `${relative(ROOT, file)} mentions ${hit?.[0]}`).toBeNull();

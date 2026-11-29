@@ -32,6 +32,15 @@ export const en: PdfToolsContent = {
     relatedHeading: "Related tools",
     privacyNote: "Your files never leave your device. Turn off your Wi-Fi and this tool still works.",
     feedbackText: "Spotted a bug or want another tool? Email",
+    openSource: {
+      badge: "Open source",
+      stripLead: "Open source.",
+      stripMiddle: "Runs in your browser.",
+      stripSelfHost: "Self-host it.",
+      footerSource: "View the source",
+      footerSelfHost: "Self-host",
+      footerIssues: "Report an issue",
+    },
     feedbackSubject: "Feedback",
     notFoundGoHome: "Back to the tools",
     footer: [
@@ -1334,7 +1343,10 @@ export const en: PdfToolsContent = {
       body: `<p>PDF Tools Nerd is a set of PDF and image tools that run in your browser. No account, no upload, no watermark, no "free for three files". There's no server doing the work, so there's nothing to charge you for.</p>
 <p>Most PDF sites work the other way. Your file goes to their servers, gets processed somewhere you can't see, and comes back. That's convenient, and fine for a public document. But plenty of PDFs are private: contracts, scans of IDs, medical letters, other people's forms. For those, a tool that can't upload is the only kind worth using.</p>
 <p>So everything here runs on your device, and that has a cost. A browser only has so much memory, so we warn you about very large files instead of pretending there's no limit. And some jobs (Word, OCR, password removal) can't be done well in a browser, so we don't pretend to do those either.</p>
-<p>The site is made by the same person behind the other nerd sites: small, fast pages with no tracking beyond a cookie-free page-view counter. If a tool is wrong or missing, <a href="/contact/">tell us</a>.</p>`,
+<p>The site is made by one person: small, fast pages with nothing that follows you around. If a tool is wrong or missing, <a href="/contact/">tell us</a>.</p>
+<h2>Open source</h2>
+<p>The code is public and MIT licensed, so you can read exactly what runs on your files instead of taking our word for it. {{@sourceLinks}}</p>
+<p>It's plain static files, so you can also run your own copy on your own machine or network and never use ours. The <a href="/privacy/">privacy page</a> lists the ways to check the "never leaves your device" claim.</p>`,
     },
     contact: {
       title: "Contact PDF Tools Nerd",
@@ -1347,7 +1359,7 @@ export const en: PdfToolsContent = {
 <li>a result that looked wrong, which matters most, because people trust these tools;</li>
 <li>a conversion you expected that isn't here, especially if another site does it badly.</li>
 </ul>
-<p>Email {{@email}}. We read everything but can't promise a reply to every message. The <a href="/privacy/">privacy policy</a> says what happens to your email: we read it and keep it so we can reply, and that's all.</p>`,
+<p>Get in touch: {{@email}}. We read everything but can't promise a reply to every message. The <a href="/privacy/">privacy policy</a> says what happens to your email: we read it and keep it so we can reply, and that's all.</p>`,
     },
     privacy: {
       title: "Privacy Policy – PDF Tools Nerd",

@@ -2,6 +2,7 @@
 // heavy parsing; rendering needs a DOM canvas (pdf.js's render creates elements), so this is the one
 // part of the reading side that can't live in our worker. Everything still happens on the device.
 import { IOS_CANVAS_PIXEL_LIMIT, pageFileName, scaleImage } from "../core/index";
+import { withBase } from "./url";
 import type { FileIn, FileOut, JobResult, PdfToImagesOptions } from "./jobs";
 
 /**
@@ -68,10 +69,10 @@ async function openDoc(file: FileIn): Promise<Awaited<ReturnType<typeof import("
       // the character maps that CJK and other CID-keyed fonts use, and the decoders for JBIG2 and
       // JPEG 2000 scans and ICC colour profiles. Without these URLs pdf.js skips them and such
       // pages render blank or wrong.
-      standardFontDataUrl: "/pdfjs/standard_fonts/",
-      cMapUrl: "/pdfjs/cmaps/",
+      standardFontDataUrl: withBase("/pdfjs/standard_fonts/"),
+      cMapUrl: withBase("/pdfjs/cmaps/"),
       cMapPacked: true,
-      wasmUrl: "/pdfjs/wasm/",
+      wasmUrl: withBase("/pdfjs/wasm/"),
     } as unknown as Parameters<typeof pdfjs.getDocument>[0]).promise;
   } catch (e) {
     if ((e as { name?: string })?.name === "PasswordException") return { ok: false, code: "encrypted", name: file.name };

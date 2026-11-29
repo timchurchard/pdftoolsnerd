@@ -31,13 +31,21 @@ const { PDFDocument, StandardFonts } = require("pdf-lib");
 
 const APP = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(APP, "dist");
-if (!existsSync(join(DIST, "index.html"))) {
+// Two ways to run:
+//   default            serve dist/ here, with the headers the build wrote into dist/_headers
+//   E2E_BASE_URL=...   test a server that is already running (for example the Docker image, `pnpm e2e:docker`), so its
+//                      own header config is what gets tested. dist/ is not needed.
+// E2E_BASE_PATH=/pdf-tools is for a site built with PUBLIC_BASE_PATH=/pdf-tools; it is served under that path.
+const EXTERNAL = process.env.E2E_BASE_URL?.replace(/\/+$/, "");
+const BASE_PATH = (process.env.E2E_BASE_PATH ?? "").replace(/\/+$/, "");
+if (!EXTERNAL && !existsSync(join(DIST, "index.html"))) {
   console.error("dist/ is missing: build the app first (pnpm build).");
   process.exit(2);
 }
 // A default build has no third-party script. One made with PUBLIC_CF_BEACON_TOKEN loads Cloudflare's analytics
 // beacon, which posts page views to cloudflareinsights.com: those requests are expected then, and only then.
-const BUILT_WITH_BEACON = (await readFile(join(DIST, "index.html"), "utf8")).includes("static.cloudflareinsights.com");
+const homeHtml = EXTERNAL ? await (await fetch(`${EXTERNAL}${BASE_PATH}/`)).text() : await readFile(join(DIST, "index.html"), "utf8");
+const BUILT_WITH_BEACON = homeHtml.includes("static.cloudflareinsights.com");
 const isBeaconHost = (h) => BUILT_WITH_BEACON && (h === "static.cloudflareinsights.com" || h === "cloudflareinsights.com");
 const CHROME =
   process.env.CHROME_BIN ??
@@ -75,7 +83,7 @@ function parseHeaders(text) {
   }
   return rules;
 }
-const RULES = parseHeaders(await readFile(join(DIST, "_headers"), "utf8"));
+const RULES = EXTERNAL ? [] : parseHeaders(await readFile(join(DIST, "_headers"), "utf8"));
 const headersFor = (pathname) => {
   const out = {};
   for (const r of RULES) {
@@ -90,7 +98,16 @@ const MIME = {
   ".ttf": "font/ttf", ".pfb": "application/octet-stream",
 };
 const server = http.createServer(async (req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+  let pathname = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+  if (BASE_PATH) {
+    // Served under a sub-path: the files are looked up (and the header rules matched) without it.
+    if (pathname !== BASE_PATH && !pathname.startsWith(`${BASE_PATH}/`)) {
+      res.writeHead(404);
+      res.end("outside the base path");
+      return;
+    }
+    pathname = pathname.slice(BASE_PATH.length) || "/";
+  }
   try {
     let file = join(DIST, pathname);
     if (file.endsWith("/")) file += "index.html";
@@ -102,8 +119,10 @@ const server = http.createServer(async (req, res) => {
     res.end("not found");
   }
 });
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const BASE = `http://127.0.0.1:${server.address().port}`;
+if (!EXTERNAL) await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const BASE = (EXTERNAL ?? `http://127.0.0.1:${server.address().port}`) + BASE_PATH;
+const HOST = new URL(BASE).hostname;
+console.log(`Testing ${BASE}${EXTERNAL ? " (already running)" : ""}`);
 
 // ---------------------------------------------------------------- test files
 
@@ -267,7 +286,7 @@ page.on("console", (m) => {
 page.on("request", (r) => {
   const u = new URL(r.url());
   if ((r.method() !== "GET" || r.postData()) && !isBeaconHost(u.hostname)) problems.nonGet.push(`${r.method()} ${r.url()}`);
-  if (u.protocol.startsWith("http") && u.hostname !== "127.0.0.1") problems.hosts.add(u.hostname);
+  if (u.protocol.startsWith("http") && u.hostname !== HOST) problems.hosts.add(u.hostname);
 });
 
 section("PDF to images, images to PDF");
@@ -498,7 +517,7 @@ section("The tools keep working with the network off");
 // ---------------------------------------------------------------- done
 
 await browser.close();
-server.close();
+if (!EXTERNAL) server.close();
 await rm(FIX, { recursive: true, force: true });
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) {

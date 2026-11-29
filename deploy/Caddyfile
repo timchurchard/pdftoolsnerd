@@ -1,0 +1,12 @@
+# Example Caddyfile for the built site. Copy dist/ to /srv (or change `root`), and dist/Caddyfile.headers next to this file.
+# For a real domain, replace :8080 with it (for example pdf.example.com) and Caddy gets a certificate automatically.
+:8080 {
+	root * /srv
+	encode zstd gzip
+	import Caddyfile.headers
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}

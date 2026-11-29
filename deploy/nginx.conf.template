@@ -1,0 +1,33 @@
+# The nginx server used by the Docker image. deploy/docker-layout.mjs fills in the two placeholders at build time.
+# Listens on 8080 (the image does not run as root). The security and caching headers come from the generated file
+# below, which is the same policy the other hosts get (deploy/headers.mjs).
+server {
+    listen 8080;
+    listen [::]:8080;
+    server_name _;
+    server_tokens off;
+    absolute_redirect off;
+
+    root /usr/share/nginx/site;
+    index index.html;
+
+    include /etc/nginx/pdftoolsnerd-headers.conf;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css text/javascript application/javascript application/json application/xml image/svg+xml application/wasm text/plain;
+
+    # For orchestrators and `docker ps`.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+@ROOT_REDIRECT@
+    location @BASE@/ {
+        try_files $uri $uri/ =404;
+    }
+
+    error_page 404 @BASE@/404.html;
+}

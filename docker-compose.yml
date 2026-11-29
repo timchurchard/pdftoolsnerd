@@ -1,0 +1,18 @@
+# Self-host in one command:  docker compose up -d      then open http://localhost:8080
+# The image is plain nginx serving static files. These settings lock it down: it needs no writable disk apart from
+# a few temp folders, no extra privileges and no network access of its own.
+services:
+  pdftoolsnerd:
+    image: ghcr.io/timchurchard/pdftoolsnerd:latest
+    # To build it yourself instead of pulling it:
+    # build: .
+    ports:
+      - "8080:8080"      # change the left number to use another port; put your own HTTPS reverse proxy in front for a real domain
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

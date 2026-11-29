@@ -1,4 +1,5 @@
 ---
+import { linkify } from "../lib/url";
 // Visible FAQ. The same list goes to the layout as FAQPage structured data, so the markup always matches the page.
 interface Props { heading: string; faqs: { q: string; aHtml: string }[] }
 const { heading, faqs } = Astro.props;
@@ -8,6 +9,6 @@ const { heading, faqs } = Astro.props;
 {faqs.map((f) => (
   <>
     <h3>{f.q}</h3>
-    <Fragment set:html={f.aHtml} />
+    <Fragment set:html={linkify(f.aHtml)} />
   </>
 ))}

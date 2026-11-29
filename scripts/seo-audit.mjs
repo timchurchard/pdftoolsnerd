@@ -1,6 +1,6 @@
 // Audits the built HTML of a site for basic on-page SEO problems.
 // Usage: node scripts/seo-audit.mjs <dist dir> [site url]    e.g. node scripts/seo-audit.mjs dist
-// The site URL defaults to `site` in the app's astro.config.mjs (the folder above the dist dir).
+// The site URL defaults to the one in dist/robots.txt (the address the build was made for, including any sub-path).
 // Checks per page: title and description length, one h1, canonical, Open Graph, JSON-LD validity, image alt text, that
 // referenced images and icons exist,
 // thin content, internal links that do not resolve; across pages: duplicate titles and descriptions.
@@ -16,10 +16,11 @@ if (!distArg) {
 const dist = distArg;
 let siteUrl = siteArg;
 if (!siteUrl) {
-  const config = join(dist, "..", "astro.config.mjs");
-  siteUrl = existsSync(config) ? /site:\s*["']([^"']+)["']/.exec(readFileSync(config, "utf8"))?.[1] : undefined;
+  // The build writes robots.txt with the sitemap URL, which is the site's address plus any sub-path.
+  const robots = join(dist, "robots.txt");
+  siteUrl = existsSync(robots) ? /Sitemap:\s*(\S+)\/sitemap-index\.xml/.exec(readFileSync(robots, "utf8"))?.[1] : undefined;
   if (!siteUrl) {
-    console.error(`No site URL given and none found in ${config}`);
+    console.error(`No site URL given and none found in ${robots}`);
     process.exit(2);
   }
 }
@@ -43,8 +44,11 @@ const metaContent = (html, key, value) => {
 const textOf = (html) =>
   decode(html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
+// A site served from a sub-path (PUBLIC_BASE_PATH) has links like /pdf-tools/about/ that live at about/ in dist.
+const basePath = new URL(site).pathname.replace(/\/$/, "");
 const exists = (urlPath) => {
-  const clean = decodeURIComponent(urlPath.split("#")[0].split("?")[0]);
+  let clean = decodeURIComponent(urlPath.split("#")[0].split("?")[0]);
+  if (basePath && (clean === basePath || clean.startsWith(`${basePath}/`))) clean = clean.slice(basePath.length) || "/";
   const base = join(dist, clean);
   return (existsSync(base) && statSync(base).isFile()) || existsSync(join(base, "index.html")) || existsSync(base + ".html");
 };

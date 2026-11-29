@@ -1,14 +1,18 @@
 ---
+import { linkify } from "../lib/url";
 // Renders a fixed page's long text: our own HTML (never user input). {{@email}} and {{@analytics}} markers are
 // replaced by the real thing.
 import EmailLink from "./EmailLink.astro";
 import { SITE } from "../site";
+import { pdftoolsContent } from "../core/index";
 
 interface Props { html: string }
 const { html } = Astro.props;
 const beacon = Boolean(SITE.cfBeaconToken);
 // The privacy policy says what this build really does: the analytics beacon is only in builds that were given a token.
+const t = pdftoolsContent("en").site.openSource;
 const markers: Record<string, string> = {
+  sourceLinks: `<a href="${SITE.repoUrl}" rel="noopener">${t.footerSource}</a> · <a href="${SITE.selfHostUrl}" rel="noopener">${t.footerSelfHost}</a> · <a href="${SITE.issuesUrl}" rel="noopener">${t.footerIssues}</a>.`,
   analyticsShort: beacon
     ? "We count page views with a cookie-free analytics beacon from Cloudflare, and that's the whole list."
     : "We don't use analytics or any other third-party service, and that's the whole list.",
@@ -21,7 +25,7 @@ const parts = html.split(/(\{\{@\w+\}\})/);
 
 {parts.map((part) => {
   const marker = part.match(/^\{\{@(\w+)\}\}$/)?.[1];
-  if (!marker) return <Fragment set:html={part} />;
+  if (!marker) return <Fragment set:html={linkify(part)} />;
   if (marker === "email") return <EmailLink />;
   if (marker in markers) return <Fragment set:html={markers[marker]} />;
   return null;

@@ -212,6 +212,16 @@ export interface PdfToolsSiteText {
   relatedHeading: string;
   privacyNote: string;
   feedbackText: string;
+  /** Open-source wording: the header badge, the strip under every tool, and the footer links. */
+  openSource: {
+    badge: string;
+    stripLead: string;
+    stripMiddle: string;
+    stripSelfHost: string;
+    footerSource: string;
+    footerSelfHost: string;
+    footerIssues: string;
+  };
   feedbackSubject: string;
   notFoundGoHome: string;
   footer: { to: "home" | "about" | "privacy" | "contact"; label: string }[];

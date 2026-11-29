@@ -1,12 +1,16 @@
 ---
-// Shows the contact address as a mailto link, assembled in the browser so the
-// plain address is not in the HTML for simple scrapers. Falls back to "name [at] domain".
+// Shows the contact address as a mailto link, assembled in the browser so the plain address is not in the HTML
+// for simple scrapers. Falls back to "name [at] domain". With no address configured it points to the issue tracker.
 import { SITE } from "../site";
 ---
 
-<span class="email" data-user={SITE.emailUser} data-domain={SITE.domain}>
-  {SITE.emailUser} [at] {SITE.domain}
-</span>
+{SITE.contactEmail ? (
+  <span class="email" data-user={SITE.emailUser} data-domain={SITE.emailDomain}>
+    {SITE.emailUser} [at] {SITE.emailDomain}
+  </span>
+) : (
+  <a href={SITE.issuesUrl} rel="noopener">the project's issue tracker</a>
+)}
 
 <script>
   document.querySelectorAll<HTMLElement>(".email").forEach((el) => {

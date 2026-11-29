@@ -1,0 +1,84 @@
+name: ci
+
+# Runs on every push to main and every pull request, including pull requests from forks. It needs no secrets and
+# deploys nothing: forks get the full checks with a read-only token.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm licenses:check
+      # Build first, so the tests that read dist/ (nothing loads from another origin, no analytics host) run too.
+      - run: pnpm build
+      - run: pnpm test
+      - run: node scripts/seo-audit.mjs dist
+      # The headless Chrome run: every tool, the network-off checks, and "nothing is ever sent". ubuntu-latest has Chrome.
+      - name: End-to-end tests (Chrome)
+        run: CHROME_BIN="$(which google-chrome)" pnpm e2e:run
+
+  # Same source, built a second time, must give the same files (see docs/VERIFY-PRIVACY.md).
+  reproducible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build twice and compare
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          pnpm build && pnpm --silent sums > first.sums
+          rm -rf dist .astro
+          pnpm build && pnpm --silent sums > second.sums
+          diff first.sums second.sums && echo "identical: $(wc -l < first.sums) files"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Builds the image, runs it read-only and non-root, and drives the same Chrome run against the container.
+      - name: Image at the root
+        run: CHROME_BIN="$(which google-chrome)" pnpm e2e:docker
+      - name: Image under a sub-path
+        run: CHROME_BIN="$(which google-chrome)" pnpm e2e:docker --base /pdf-tools
+
+  # Informational for now: it reports known vulnerabilities in dependencies but does not fail the build. Make it
+  # blocking (remove continue-on-error) once it has been clean for a while.
+  audit:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm audit --prod

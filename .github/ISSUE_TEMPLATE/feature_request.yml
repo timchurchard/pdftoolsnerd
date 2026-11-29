@@ -1,0 +1,18 @@
+name: Tool or feature request
+description: A conversion or option you'd like
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The site only does things that can run in your browser without uploading a file. No OCR, Word conversion or password
+        removal; see the README for why.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to be able to do?
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you do today instead, and what's wrong with it?

@@ -1,6 +1,0 @@
-# If you find a security problem with this site, please email the address below.
-# Please give us a reasonable time to fix it before telling anyone else. Thank you.
-Contact: mailto:admin@pdftoolsnerd.com
-Expires: 2027-10-19T00:00:00.000Z
-Preferred-Languages: en
-Canonical: https://pdftoolsnerd.com/.well-known/security.txt

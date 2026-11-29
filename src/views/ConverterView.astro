@@ -1,4 +1,5 @@
 ---
+import { linkify } from "../lib/url";
 // The honest "pdf converter" page: what a browser can convert, linked straight to the tool that does it,
 // and what it can't, said plainly.
 import PdfToolsLayout from "../layouts/PdfToolsLayout.astro";
@@ -24,7 +25,7 @@ const live = new Set(liveTools());
   breadcrumbs={[{ name: c.site.name, path: homePath(locale) }, { name: conv.heading, path: toolPath(conv.id, locale) }]}
 >
   <div slot="tool">
-    {conv.introHtml.map((p) => <Fragment set:html={p} />)}
+    {conv.introHtml.map((p) => <Fragment set:html={linkify(p)} />)}
   </div>
   <div slot="seo">
     <h2>{conv.canDoHeading}</h2>
@@ -39,7 +40,7 @@ const live = new Set(liveTools());
 
     <h2>{conv.cantDoHeading}</h2>
     <ul>
-      {conv.cantDoHtml.map((li) => <Fragment set:html={li} />)}
+      {conv.cantDoHtml.map((li) => <Fragment set:html={linkify(li)} />)}
     </ul>
 
     <FaqList heading={c.site.faqHeading} faqs={conv.faqs} />

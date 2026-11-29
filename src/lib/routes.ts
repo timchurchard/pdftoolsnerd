@@ -1,10 +1,11 @@
-// URL rules and the list of tool pages this build ships. English lives at the site root; another language would
+// URL rules (including any sub-path the site is served from, see url.ts) and the list of tool pages this build ships. English lives at the site root; another language would
 // live under /<locale>/ (none registered yet).
 import { pdftoolsContent, type HubId } from "../core/index";
+import { BASE } from "./url";
 
 export type FixedId = "about" | "privacy" | "contact";
 
-const prefix = (locale: string): string => (locale === "en" ? "" : `/${locale}`);
+const prefix = (locale: string): string => BASE + (locale === "en" ? "" : `/${locale}`);
 
 export const homePath = (locale = "en"): string => `${prefix(locale)}/`;
 export const fixedPath = (id: FixedId, locale = "en"): string => `${prefix(locale)}/${id}/`;

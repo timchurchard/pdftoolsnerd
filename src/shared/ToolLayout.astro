@@ -1,5 +1,7 @@
 ---
 // Page shell for every page: SEO head, tool slot, SEO text slot, footer.
+import { withBase } from "../lib/url";
+
 interface Props {
   title: string; // <title>, ~60 chars
   description: string; // meta description, ~155 chars
@@ -20,7 +22,13 @@ interface Props {
   privacyNote?: string; // the line under the tool
   feedbackText?: string; // the footer line before the contact address
   feedbackSubject?: string; // the start of the subject of the prefilled email
-  emailUser?: string; // the part of the contact address before the @ (the domain is the site's own)
+  contactEmail?: string; // the contact address for the footer line; none shown when empty
+  // Open-source links and wording: a badge in the header, a strip under the tool, and links in the footer.
+  openSource?: {
+    repoHref: string; selfHostHref: string; issuesHref: string;
+    badge: string; stripLead: string; stripMiddle: string; stripSelfHost: string;
+    footerSource: string; footerSelfHost: string; footerIssues: string;
+  };
   // The same page in each language. Alternate-language links and the language switcher appear only when there is more than one.
   alternates?: { hreflang: string; href: string; label: string }[];
 }
@@ -29,17 +37,15 @@ const {
   jsonLd, analyticsToken, footerLinks = [], noindex = false,
   lang = "en", ogLocale, homeHref = "/", privacyNote = "Runs in your browser. Nothing you type is uploaded.",
   alternates = [],
-  feedbackText = "Spotted a mistake or have an idea? Email", feedbackSubject = "Feedback", emailUser = "admin",
+  feedbackText = "Spotted a mistake or have an idea? Email", feedbackSubject = "Feedback", contactEmail = "", openSource,
 } = Astro.props;
 const multilingual = alternates.length > 1;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
-const here = Astro.site?.hostname;
 // The year in the footer comes from SOURCE_DATE_EPOCH when it is set (the release build sets it to the commit's
 // date), so building the same commit in a later year gives byte-identical files.
 const epoch = process.env.SOURCE_DATE_EPOCH;
 const year = (epoch ? new Date(Number(epoch) * 1000) : new Date()).getUTCFullYear();
-const contactDomain = here ?? "";
 // "<" is escaped so the JSON can never close the script tag.
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : undefined;
 ---
@@ -70,9 +76,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
     {ogImage && <meta name="twitter:image:alt" content={ogImage.alt} />}
     {multilingual && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={absolute(a.href)} />)}
     {multilingual && <link rel="alternate" hreflang="x-default" href={absolute(alternates[0]!.href)} />}
-    {icons && <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />}
-    {icons && <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />}
-    {icons && <link rel="apple-touch-icon" href="/apple-touch-icon.png" />}
+    {icons && <link rel="icon" type="image/png" sizes="32x32" href={withBase("/favicon-32.png")} />}
+    {icons && <link rel="icon" type="image/png" sizes="192x192" href={withBase("/favicon-192.png")} />}
+    {icons && <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />}
     {jsonLdText && <script is:inline type="application/ld+json" set:html={jsonLdText} />}
     {analyticsToken && (
       <script
@@ -96,11 +102,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
       .site-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-size: .9rem; opacity: .8; }
       .site-footer nav { display: flex; gap: 1rem; flex-wrap: wrap; }
       .site-footer .feedback { margin: .75rem 0 0; }
+      .site-footer .source { margin-top: .75rem; }
+      .oss-strip { font-size: .9rem; opacity: .8; margin-top: -.5rem; }
+      .oss-badge { font-size: .85rem; }
     </style>
   </head>
   <body>
-    <header style={multilingual ? "display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem" : undefined}>
+    <header style={multilingual || openSource ? "display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem" : undefined}>
       <a href={homeHref}>{siteName}</a>
+      {openSource && <a class="oss-badge" href={openSource.repoHref} rel="noopener">{openSource.badge}</a>}
       {multilingual && (
         <nav class="lang-switch" aria-label="Language" style="display:flex;gap:.75rem;font-size:.9rem">
           {alternates.map((a) => <a href={a.href} hreflang={a.hreflang} lang={a.hreflang} aria-current={a.hreflang === lang ? "true" : undefined}>{a.label}</a>)}
@@ -126,6 +136,11 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
       </div>
       <section class="tool"><slot name="tool" /></section>
       <p class="privacy">{privacyNote}</p>
+      {openSource && !noindex && (
+        <p class="oss-strip">
+          <a href={openSource.repoHref} rel="noopener">{openSource.stripLead}</a> {openSource.stripMiddle} <a href={openSource.selfHostHref} rel="noopener">{openSource.stripSelfHost}</a>
+        </p>
+      )}
       <section class="seo"><slot name="seo" /></section>
     </main>
     <footer class="site-footer">
@@ -134,9 +149,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
           {footerLinks.map((l) => <a href={l.href}>{l.label}</a>)}
         </nav>
       )}
-      {contactDomain && (
-        <p class="feedback" data-user={emailUser} data-domain={contactDomain} data-subject={feedbackSubject} data-text={feedbackText}>
-          {feedbackText} {emailUser} [at] {contactDomain}.
+      {openSource && (
+        <nav class="source" aria-label="Source code">
+          <a href={openSource.repoHref} rel="noopener">{openSource.footerSource}</a>
+          <a href={openSource.selfHostHref} rel="noopener">{openSource.footerSelfHost}</a>
+          <a href={openSource.issuesHref} rel="noopener">{openSource.footerIssues}</a>
+        </nav>
+      )}
+      {contactEmail && (
+        <p class="feedback" data-user={contactEmail.split("@")[0]} data-domain={contactEmail.split("@")[1]} data-subject={feedbackSubject} data-text={feedbackText}>
+          {feedbackText} {contactEmail.replace("@", " [at] ")}.
         </p>
       )}
       <p>&copy; {year} {siteName}</p>

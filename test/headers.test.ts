@@ -39,7 +39,7 @@ describe("one source, three hosts", () => {
   const files = renderAll() as Record<string, string>;
   const policy = csp();
   it("writes a config file for each host", () => {
-    expect(Object.keys(files).sort()).toEqual(["Caddyfile.headers", "_headers", "nginx-headers.conf"]);
+    expect(Object.keys(files).sort()).toEqual(["Caddyfile.headers", "_headers", "apache-headers.conf", "nginx-headers.conf"]);
   });
   it("puts the same CSP in every one", () => {
     for (const [name, text] of Object.entries(files)) expect(text, name).toContain(policy);
@@ -62,5 +62,18 @@ describe("one source, three hosts", () => {
   it("lists the same headers the rules define", () => {
     const names = headerRules().flatMap((r: { headers: Record<string, string> }) => Object.keys(r.headers));
     for (const n of new Set(names)) for (const [file, text] of Object.entries(files)) expect(text, `${n} in ${file}`).toContain(n);
+  });
+});
+
+describe("served from a sub-path", () => {
+  const files = renderAll({ base: "/pdf-tools" }) as Record<string, string>;
+  it("applies the file rules under the sub-path in every format", () => {
+    for (const [name, text] of Object.entries(files)) {
+      expect(text, name).toContain("/pdf-tools/_astro/");
+      expect(text, name).toContain("/pdf-tools/pdfjs/");
+    }
+  });
+  it("is unchanged by an empty base", () => {
+    expect(renderAll({ base: "" })).toEqual(renderAll());
   });
 });

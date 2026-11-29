@@ -1,0 +1,38 @@
+name: Bug report
+description: A tool failed, or gave a wrong result
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. **Please don't attach private files.** Describe the file instead (size, number of pages, which program made it).
+        If your file can't be shared, a similar one made with a free tool is fine.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you use it?
+      options: [pdftoolsnerd.com, A self-hosted copy, A build from source]
+    validations: { required: true }
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+      placeholder: Merge PDF
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version, and the device
+      placeholder: Firefox 150 on Windows 11 / Safari on iPhone 15 (iOS 19)
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include any message the page showed.
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file
+      description: Roughly what it was (size, pages, where it came from).
